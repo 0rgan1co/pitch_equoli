@@ -1,0 +1,6 @@
+baseURL = "https://0rgan1co.github.io/pitch_equoli/"
+languageCode = "es"
+title = "Equioli — Pitch GRIDX 2026"
+
+[params]
+  description = "Análisis estratégico del pitch de Equioli para GRIDX Transform 2026"
