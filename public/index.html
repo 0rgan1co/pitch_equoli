@@ -532,36 +532,354 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-
     <div class="rec-card all"><div class="rec-n">12</div><div class="rec-fund">Todos los fondos · Voz de Matías</div><div class="rec-title">One-pager para después del pitch</div><div class="rec-desc">El pitch abre la puerta. El one-pager la mantiene abierta. Para entregar por email esa misma noche del Demo Day.</div><div class="rec-action">→ Crear one-pager esta semana</div></div>
   </div>
 
-  <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:2rem;">
-    <div class="sec-hdr" style="margin-bottom:1.25rem;"><span class="sec-num">06</span><h2 class="sec-title">Checklist mínimo viable</h2></div>
-    <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.5rem;">Lo que mueve la aguja sin abrumar. Tres de contenido para el jueves, cuatro de preparación, tres para julio.</p>
+  <style>
+  .kanban-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+  .kanban-board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    min-width: 900px;
+  }
+  .kanban-col {
+    background: var(--bg, #F6FBFF);
+    border-radius: 12px;
+    padding: 14px 12px;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+  }
+  .kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid;
+  }
+  .kanban-col.col-menu .kanban-col-header { border-color: var(--muted); }
+  .kanban-col.col-todo .kanban-col-header { border-color: var(--accent); }
+  .kanban-col.col-doing .kanban-col-header { border-color: var(--coral); }
+  .kanban-col.col-done .kanban-col-header { border-color: var(--mint); }
+  .kanban-col.col-archive .kanban-col-header { border-color: var(--depth); }
 
-    <div class="chk-grid">
-      <div class="chk-col team">
-        <div class="chk-col-title">Para el jueves · contenido</div>
-        <div class="chk-list">
-          <label><input type="checkbox"> <span><strong>Elegir la apertura</strong> — Op1 "sufrir en silencio" o Op2 HMW. Una sola. No cambiarla más.</span></label>
-          <label><input type="checkbox"> <span><strong>Sacar el "2022"</strong> de 2B — reemplazar con la barrera del oxígeno.</span></label>
-          <label><input type="checkbox"> <span><strong>Agregar sus nombres</strong> en el equipo — Cecilia Ortiz y Guillermo Litvins.</span></label>
+  .kanban-col-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+  .col-menu .kanban-col-name { color: var(--muted); }
+  .col-todo .kanban-col-name { color: var(--accent); }
+  .col-doing .kanban-col-name { color: var(--coral); }
+  .col-done .kanban-col-name { color: var(--mint); }
+  .col-archive .kanban-col-name { color: var(--depth); }
+
+  .kanban-col-sub {
+    font-size: 0.6rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .kanban-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 50px;
+    background: var(--gray-l);
+    color: var(--muted);
+  }
+  .kanban-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .k-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: grab;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .k-card:hover {
+    box-shadow: 0 4px 12px rgba(0,90,127,0.08);
+    transform: translateY(-2px);
+    border-color: rgba(0,200,255,0.3);
+  }
+  .k-card.dragging {
+    opacity: 0.5;
+    transform: rotate(2deg);
+  }
+  .k-card-title {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+  .k-card-desc {
+    font-size: 0.7rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .k-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .k-tag {
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .k-tag-content { background: rgba(0,200,255,0.1); color: var(--depth); }
+  .k-tag-prep { background: rgba(232,96,80,0.1); color: var(--coral); }
+  .k-tag-julio { background: rgba(20,184,166,0.1); color: var(--mint); }
+  .k-tag-urgent { background: rgba(232,96,80,0.15); color: var(--red); }
+
+  .kanban-col.col-doing .k-card { border-left: 3px solid var(--coral); }
+  .kanban-col.col-done .k-card { border-left: 3px solid var(--mint); }
+  .kanban-col.col-archive .k-card { opacity: 0.7; }
+  .kanban-col.col-archive .k-card:hover { opacity: 1; }
+
+  .kanban-wip {
+    font-size: 0.6rem;
+    color: var(--coral);
+    font-weight: 600;
+    text-align: center;
+    padding: 4px;
+    background: rgba(232,96,80,0.06);
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+  .kanban-empty {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    padding: 24px 8px;
+    opacity: 0.5;
+    font-style: italic;
+  }
+  .kanban-hint {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 12px;
+    opacity: 0.6;
+  }
+  @media(max-width:768px) {
+    .kanban-board { grid-template-columns: 1fr; min-width: auto; }
+    .kanban-col { min-height: auto; }
+  }
+  </style>
+
+  <div class="kanban-wrap">
+    <div class="sec-hdr" style="margin-bottom:1rem;"><span class="sec-num">06</span><h2 class="sec-title">Kanban de preparación</h2></div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.25rem;">Arrastrá las tarjetas entre columnas para trackear el progreso. Limitar WIP en "Haciendo" a 2 tareas máximo.</p>
+
+    <div class="kanban-board" id="kanban">
+      <!-- COL 1: Menú de opciones -->
+      <div class="kanban-col col-menu" data-col="menu">
+        <div class="kanban-col-header">
+          <div>
+            <div class="kanban-col-name">Menú de opciones</div>
+            <div class="kanban-col-sub">Backlog sin priorizar</div>
+          </div>
+          <span class="kanban-count" data-count="menu">3</span>
         </div>
-        <div class="chk-col-title" style="margin-top:1.25rem;">Para el jueves · preparación</div>
-        <div class="chk-list">
-          <label><input type="checkbox"> <span><strong>Roleplay Q&A</strong> — Jota actúa como Fede. Ensayar las 7 preguntas críticas.</span></label>
-          <label><input type="checkbox"> <span><strong>Grabación en video</strong> del ensayo final — ver, escuchar, corregir el ritmo.</span></label>
-          <label><input type="checkbox"> <span><strong>Respuestas preparadas</strong> para el Q&A — tenerlas escritas, no improvisadas.</span></label>
-          <label><input type="checkbox"> <span><strong>Slides mínimas</strong> — que acompañen al speaker sin competir. Pocas transiciones.</span></label>
+        <div class="kanban-cards" data-drop="menu">
+          <div class="k-card" draggable="true" data-id="c1">
+            <div class="k-card-title">Confirmar estado del IP</div>
+            <div class="k-card-desc">¿Solicitud presentada? ¿Titularidad de Equoli? Romina lo va a preguntar.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-julio">Julio</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c2">
+            <div class="k-card-title">Obtener dosis terapéutica</div>
+            <div class="k-card-desc">Del S-equol para dar contexto real al $250/mg en el pitch.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-julio">Julio</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c3">
+            <div class="k-card-title">One-pager para Demo Day</div>
+            <div class="k-card-desc">Para entregar por email esa misma noche. El pitch abre la puerta, el one-pager la mantiene abierta.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-julio">Julio</span></div>
+          </div>
         </div>
       </div>
-      <div class="chk-col mats">
-        <div class="chk-col-title">Para julio · Demo Day final</div>
-        <div class="chk-list">
-          <label><input type="checkbox"> <span><strong>Confirmar estado del IP</strong> — ¿solicitud presentada? ¿Titularidad de Equoli?</span></label>
-          <label><input type="checkbox"> <span><strong>Obtener la dosis terapéutica</strong> del S-equol para dar contexto real al $250/mg.</span></label>
-          <label><input type="checkbox"> <span><strong>One-pager</strong> para distribuir esa misma noche del Demo Day.</span></label>
+
+      <!-- COL 2: Por Hacer -->
+      <div class="kanban-col col-todo" data-col="todo">
+        <div class="kanban-col-header">
+          <div>
+            <div class="kanban-col-name">Por Hacer</div>
+            <div class="kanban-col-sub">Priorizado</div>
+          </div>
+          <span class="kanban-count" data-count="todo">4</span>
+        </div>
+        <div class="kanban-cards" data-drop="todo">
+          <div class="k-card" draggable="true" data-id="c4">
+            <div class="k-card-title">Elegir la apertura</div>
+            <div class="k-card-desc">Op1 "sufrir en silencio" o Op2 HMW. Una sola. No cambiarla más.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-content">Contenido</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c5">
+            <div class="k-card-title">Sacar el "2022" de 2B</div>
+            <div class="k-card-desc">Reemplazar con la barrera del oxígeno como limitante técnica central.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-content">Contenido</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c6">
+            <div class="k-card-title">Agregar nombres del equipo</div>
+            <div class="k-card-desc">Cecilia Ortiz y Guillermo Litvins deben aparecer con nombre propio.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-content">Contenido</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c7">
+            <div class="k-card-title">Respuestas Q&A escritas</div>
+            <div class="k-card-desc">Tenerlas escritas, no improvisadas. Las 7 preguntas críticas preparadas.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-prep">Preparación</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 3: Haciendo -->
+      <div class="kanban-col col-doing" data-col="doing">
+        <div class="kanban-col-header">
+          <div>
+            <div class="kanban-col-name">Haciendo</div>
+            <div class="kanban-col-sub">Limitar a 2</div>
+          </div>
+          <span class="kanban-count" data-count="doing">2</span>
+        </div>
+        <div class="kanban-wip">WIP máximo: 2 tarjetas</div>
+        <div class="kanban-cards" data-drop="doing">
+          <div class="k-card" draggable="true" data-id="c8">
+            <div class="k-card-title">Roleplay Q&A</div>
+            <div class="k-card-desc">Jota actúa como Fede. Ensayar las 7 preguntas críticas con timer.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-prep">Preparación</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+          <div class="k-card" draggable="true" data-id="c9">
+            <div class="k-card-title">Slides mínimas</div>
+            <div class="k-card-desc">Que acompañen al speaker sin competir. Pocas transiciones, datos clave.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-prep">Preparación</span><span class="k-tag k-tag-urgent">Jueves</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 4: Hecho -->
+      <div class="kanban-col col-done" data-col="done">
+        <div class="kanban-col-header">
+          <div>
+            <div class="kanban-col-name">Hecho</div>
+            <div class="kanban-col-sub">Pedir feedback</div>
+          </div>
+          <span class="kanban-count" data-count="done">1</span>
+        </div>
+        <div class="kanban-cards" data-drop="done">
+          <div class="k-card" draggable="true" data-id="c10">
+            <div class="k-card-title">Grabación en video del ensayo</div>
+            <div class="k-card-desc">Ver, escuchar, corregir ritmo. Pedir feedback a alguien externo al proyecto.</div>
+            <div class="k-card-tags"><span class="k-tag k-tag-prep">Preparación</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 5: Archivo -->
+      <div class="kanban-col col-archive" data-col="archive">
+        <div class="kanban-col-header">
+          <div>
+            <div class="kanban-col-name">Archivo</div>
+            <div class="kanban-col-sub">Celebrar 🎉</div>
+          </div>
+          <span class="kanban-count" data-count="archive">0</span>
+        </div>
+        <div class="kanban-cards" data-drop="archive">
+          <div class="kanban-empty">Las tareas completadas y validadas llegan aquí</div>
         </div>
       </div>
     </div>
+    <div class="kanban-hint">💡 Arrastrá tarjetas entre columnas · WIP en "Haciendo" limitado a 2 · Pedir feedback antes de archivar</div>
   </div>
+
+  <script>
+  // Kanban drag & drop
+  (function(){
+    let dragCard = null;
+    const board = document.getElementById('kanban');
+    if(!board) return;
+
+    board.addEventListener('dragstart', e => {
+      if(!e.target.classList.contains('k-card')) return;
+      dragCard = e.target;
+      setTimeout(() => e.target.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+
+    board.addEventListener('dragend', e => {
+      if(!e.target.classList.contains('k-card')) return;
+      e.target.classList.remove('dragging');
+      dragCard = null;
+    });
+
+    board.querySelectorAll('[data-drop]').forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        zone.style.background = 'rgba(0,200,255,0.04)';
+        zone.style.borderRadius = '8px';
+      });
+
+      zone.addEventListener('dragleave', () => {
+        zone.style.background = '';
+      });
+
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.background = '';
+        if(!dragCard) return;
+
+        const col = zone.getAttribute('data-drop');
+        // WIP limit for doing
+        if(col === 'doing' && zone.querySelectorAll('.k-card').length >= 2) {
+          zone.parentElement.querySelector('.kanban-wip').style.animation = 'none';
+          zone.parentElement.querySelector('.kanban-wip').style.color = '#D94D3D';
+          zone.parentElement.querySelector('.kanban-wip').textContent = '⚠ WIP máximo alcanzado (2)';
+          setTimeout(() => {
+            zone.parentElement.querySelector('.kanban-wip').style.color = '';
+            zone.parentElement.querySelector('.kanban-wip').textContent = 'WIP máximo: 2 tarjetas';
+          }, 2000);
+          return;
+        }
+
+        // Remove empty message if present
+        const empty = zone.querySelector('.kanban-empty');
+        if(empty) empty.remove();
+
+        zone.appendChild(dragCard);
+        updateCounts();
+      });
+    });
+
+    function updateCounts() {
+      ['menu','todo','doing','done','archive'].forEach(col => {
+        const zone = board.querySelector(`[data-drop="${col}"]`);
+        const count = zone.querySelectorAll('.k-card').length;
+        const badge = board.querySelector(`[data-count="${col}"]`);
+        if(badge) badge.textContent = count;
+      });
+    }
+  })();
+  </script>
 </div>
 
 
